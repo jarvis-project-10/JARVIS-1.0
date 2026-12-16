@@ -158,10 +158,37 @@ async function reply(text) {
 
     addMessage("JARVIS", answer);
 
-    if ("speechSynthesis" in window) {
-      const speech = new SpeechSynthesisUtterance(answer);
-      speech.lang = language === "he" ? "he-IL" : "en-US";
-      speechSynthesis.speak(speech);
+    
+if ("speechSynthesis" in window) {
+  const synth = window.speechSynthesis;
+  const speech = new SpeechSynthesisUtterance(answer);
+
+  const lang = language === "he" ? "he-IL" : "en-US";
+  speech.lang = lang;
+
+  speech.rate = 0.90;
+  speech.pitch = 0.75;
+  speech.volume = 1;
+
+  const voices = synth.getVoices();
+
+  const maleVoice = voices.find(v =>
+    v.lang.toLowerCase().startsWith(lang.toLowerCase().split("-")[0]) &&
+    /male|david|daniel|alex/i.test(v.name)
+  );
+
+  const fallbackVoice = voices.find(v =>
+    v.lang.toLowerCase().startsWith(lang.toLowerCase().split("-")[0])
+  );
+
+  if (maleVoice || fallbackVoice) {
+    speech.voice = maleVoice || fallbackVoice;
+  }
+
+  synth.cancel();
+  synth.speak(speech);
+}
+
     }
 
   } catch (error) {
