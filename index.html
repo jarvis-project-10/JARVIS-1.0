@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020812">
+<title>JARVIS 1.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#020812;color:#9cecff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ overflow-x:hidden;
+}
+.app{
+ min-height:100vh;display:flex;flex-direction:column;
+ align-items:center;padding:22px 16px;
+ background:radial-gradient(ellipse at center,#09233b 0%,#020812 65%,#000 100%);
+}
+header{width:100%;display:flex;justify-content:space-between;
+ align-items:center;letter-spacing:3px;font-size:13px}
+.status{color:#43ffbd;font-size:11px}
+h1{font-size:27px;letter-spacing:8px;margin:28px 0 3px;
+ text-shadow:0 0 18px #00bfff}
+.sub{font-size:10px;letter-spacing:4px;color:#568da9}
+.hud{
+ width:min(78vw,310px);aspect-ratio:1;
+ margin:38px auto 25px;position:relative;
+ display:grid;place-items:center;
+}
+.ring{position:absolute;border-radius:50%;border:1px solid #16bfff;
+ box-shadow:0 0 12px #007dbb,inset 0 0 12px #007dbb}
+.r1{inset:0;border-style:dashed;animation:spin 24s linear infinite}
+.r2{inset:9%;border-width:2px;animation:spin 13s linear infinite reverse}
+.r3{inset:19%;border-style:dotted;animation:spin 18s linear infinite}
+.r4{inset:28%;border-color:#60eaff;box-shadow:0 0 28px #00bfff}
+.core{
+ width:35%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,#b8faff 0%,#21bfff 12%,#0875bd 40%,#031a38 72%);
+ box-shadow:0 0 25px #00bfff,0 0 65px #007bff;
+ animation:pulse 2.5s ease-in-out infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 45px #00d9ff,0 0 90px #007bff}}
+.info{display:flex;gap:28px;text-align:center;margin:0 0 24px}
+.info strong{display:block;font-size:17px;color:#d7faff}
+.info small{font-size:9px;letter-spacing:2px;color:#568da9}
+button{
+ background:#062b46;color:#a8edff;border:1px solid #16bfff;
+ padding:13px 19px;border-radius:5px;font-size:13px;
+ letter-spacing:1px;cursor:pointer;
+ box-shadow:0 0 12px #006b9c;
+}
+button:active{background:#07547c}
+#listen{border-radius:50%;width:68px;height:68px;
+ font-size:25px;padding:0}
+#listen.active{background:#075c80;box-shadow:0 0 30px #00dfff}
+.controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.chat{
+ width:100%;max-width:440px;margin-top:25px;
+ border:1px solid #145477;background:#031321;
+ padding:15px;border-radius:8px;
+}
+.chat h3{font-size:11px;letter-spacing:3px;margin:0 0 12px}
+#messages{height:110px;overflow:auto;font-size:13px;line-height:1.6}
+.msg{margin:6px 0;color:#b7eaff}
+.msg.user{color:#54dfff}
+.entry{display:flex;gap:7px;margin-top:12px}
+input{min-width:0;flex:1;background:#010b14;
+ color:#d7faff;border:1px solid #145477;
+ border-radius:5px;padding:12px;font-size:14px}
+footer{margin-top:auto;padding-top:25px;color:#315c72;
+ font-size:9px;letter-spacing:3px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <span>J.A.R.V.I.S</span>
+ <span class="status">● SYSTEM ONLINE</span>
+</header>
+
+<h1>JARVIS</h1>
+<div class="sub">PERSONAL AI INTERFACE</div>
+
+<div class="hud">
+ <div class="ring r1"></div>
+ <div class="ring r2"></div>
+ <div class="ring r3"></div>
+ <div class="ring r4"></div>
+ <div class="core"></div>
+</div>
+
+<div class="info">
+ <div><strong id="clock">00:00</strong><small>LOCAL TIME</small></div>
+ <div><strong id="date">--/--</strong><small>DATE</small></div>
+ <div><strong id="lang">EN / HE</strong><small>LANGUAGE</small></div>
+</div>
+
+<div class="controls">
+ <button id="listen" aria-label="Start voice input">🎙</button>
+ <button id="full">FULL SCREEN ⛶</button>
+ <button id="language">עברית / ENGLISH</button>
+</div>
+
+<div class="chat">
+ <h3>COMMUNICATION CHANNEL</h3>
+ <div id="messages">
+  <div class="msg">JARVIS: Systems initialized. Ready.</div>
+ </div>
+ <div class="entry">
+  <input id="question" placeholder="Talk to JARVIS...">
+  <button id="send">SEND</button>
+ </div>
+</div>
+
+<footer>JARVIS 1.0 · PERSONAL SYSTEM</footer>
+</div>
+
+<script>
+let language="en";
+const messages=document.getElementById("messages");
+const input=document.getElementById("question");
+
+function addMessage(who,text,cls=""){
+ const div=document.createElement("div");
+ div.className="msg "+cls;
+ div.textContent=who+": "+text;
+ messages.appendChild(div);
+ messages.scrollTop=messages.scrollHeight;
+}
+function reply(text){
+ addMessage("YOU",text,"user");
+ let answer=language==="he"
+  ?"קיבלתי את ההודעה שלך. מערכת JARVIS מוכנה. המוח החכם יתחבר בשלב הבא."
+  :"Message received. JARVIS interface is ready. AI connection comes next.";
+ addMessage("JARVIS",answer);
+ if("speechSynthesis" in window){
+  let speech=new SpeechSynthesisUtterance(answer);
+  speech.lang=language==="he"?"he-IL":"en-US";
+  speechSynthesis.speak(speech);
+ }
+}
+function send(){
+ const text=input.value.trim();
+ if(!text)return;
+ input.value="";
+ reply(text);
+}
+document.getElementById("send").onclick=send;
+input.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+
+document.getElementById("language").onclick=()=>{
+ language=language==="en"?"he":"en";
+ document.getElementById("lang").textContent=language==="he"?"HE / EN":"EN / HE";
+ input.placeholder=language==="he"?"דבר עם JARVIS...":"Talk to JARVIS...";
+ addMessage("SYSTEM",language==="he"?"השפה הוחלפה לעברית":"Language changed to English");
+};
+
+document.getElementById("full").onclick=()=>{
+ if(!document.fullscreenElement){
+  document.documentElement.requestFullscreen?.();
+ }else{
+  document.exitFullscreen?.();
+ }
+};
+
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const mic=document.getElementById("listen");
+if(SpeechRecognition){
+ const recognition=new SpeechRecognition();
+ recognition.continuous=false;
+ recognition.interimResults=false;
+ mic.onclick=()=>{
+  recognition.lang=language==="he"?"he-IL":"en-US";
+  recognition.start();
+  mic.classList.add("active");
+ };
+ recognition.onresult=e=>{
+  input.value=e.results[0][0].transcript;
+  mic.classList.remove("active");
+  send();
+ };
+ recognition.onend=()=>mic.classList.remove("active");
+ recognition.onerror=()=>mic.classList.remove("active");
+}else{
+ mic.onclick=()=>addMessage("SYSTEM","Voice recognition is not supported in this browser.");
+}
+
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=
+  now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ document.getElementById("date").textContent=
+  now.toLocaleDateString();
+}
+updateClock();
+setInterval(updateClock,1000);
+</script>
+</body>
+</html>
