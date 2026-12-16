@@ -130,18 +130,52 @@ function addMessage(who,text,cls=""){
  messages.appendChild(div);
  messages.scrollTop=messages.scrollHeight;
 }
-function reply(text){
- addMessage("YOU",text,"user");
- let answer=language==="he"
-  ?"קיבלתי את ההודעה שלך. מערכת JARVIS מוכנה. המוח החכם יתחבר בשלב הבא."
-  :"Message received. JARVIS interface is ready. AI connection comes next.";
- addMessage("JARVIS",answer);
- if("speechSynthesis" in window){
-  let speech=new SpeechSynthesisUtterance(answer);
-  speech.lang=language==="he"?"he-IL":"en-US";
-  speechSynthesis.speak(speech);
- }
+
+async function reply(text) {
+  addMessage("YOU", text, "user");
+
+  try {
+    const response = await fetch(
+      "https://jarvis-ai1.reuvennfarhi12.workers.dev/",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: text
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI request failed");
+    }
+
+    const answer = data.reply;
+
+    addMessage("JARVIS", answer);
+
+    if ("speechSynthesis" in window) {
+      const speech = new SpeechSynthesisUtterance(answer);
+      speech.lang = language === "he" ? "he-IL" : "en-US";
+      speechSynthesis.speak(speech);
+    }
+
+  } catch (error) {
+    console.error("JARVIS error:", error);
+
+    addMessage(
+      "JARVIS",
+      language === "he"
+        ? "מצטער, לא הצלחתי להתחבר למערכת AI. נסה שוב."
+        : "Sorry, I couldn't connect to the AI system. Please try again."
+    );
+  }
 }
+
 function send(){
  const text=input.value.trim();
  if(!text)return;
