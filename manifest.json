@@ -1,0 +1,13 @@
+{
+  "name": "JARVIS - Personal AI Assistant",
+  "short_name": "JARVIS",
+  "description": "Your personal AI assistant",
+  "start_url": "/JARVIS-1.0/",
+  "scope": "/JARVIS-1.0/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020812",
+  "theme_color": "#020812",
+  "lang": "he",
+  "dir": "rtl"
+}
