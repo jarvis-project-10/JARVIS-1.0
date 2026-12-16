@@ -198,5 +198,14 @@ function updateClock(){
 updateClock();
 setInterval(updateClock,1000);
 </script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("JARVIS Service Worker Ready"))
+      .catch(error => console.error("JARVIS Error:", error));
+  });
+}
+</script>
 </body>
 </html>
